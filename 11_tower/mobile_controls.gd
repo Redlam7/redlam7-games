@@ -2,12 +2,12 @@ extends Control
 
 const BTN_H := 74.0
 const MARGIN := 10.0
-const LABELS := ["GUN\n60", "ICE\n80", "CANNON\n110"]
+const LABELS := ["GUN  60", "ICE  80", "CANNON  110"]
 const COLORS := [Color("57c7d9"), Color("7de3cf"), Color("e5a451")]
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	mouse_filter = Control.MOUSE_FILTER_STOP
+	mouse_filter = Control.MOUSE_FILTER_PASS
 	queue_redraw()
 
 func _process(_delta: float) -> void:
@@ -21,7 +21,6 @@ func _gui_input(event: InputEvent) -> void:
 	var p: Vector2 = event.position
 	var size := get_viewport_rect().size
 	if p.y < size.y - BTN_H - MARGIN:
-		mouse_filter = Control.MOUSE_FILTER_IGNORE
 		return
 	var usable_w := min(size.x - MARGIN * 2.0, 600.0)
 	var start_x := (size.x - usable_w) * 0.5
@@ -34,11 +33,6 @@ func _gui_input(event: InputEvent) -> void:
 	game.message = "%s SELECTED" % game.TOWER_NAMES[idx]
 	game.message_timer = 1.0
 	accept_event()
-
-func _input(event: InputEvent) -> void:
-	# Restore capture when a new touch starts so the bottom bar always wins.
-	if event is InputEventScreenTouch and event.pressed:
-		mouse_filter = Control.MOUSE_FILTER_STOP
 
 func _draw() -> void:
 	var size := get_viewport_rect().size
@@ -54,4 +48,4 @@ func _draw() -> void:
 			fill = COLORS[i].darkened(0.55)
 		draw_rect(rect, fill, true)
 		draw_rect(rect, COLORS[i], false, 4.0 if game.selected_type == i else 2.0)
-		draw_string(ThemeDB.fallback_font, rect.position + Vector2(12, 27), LABELS[i].replace("\n", "  "), HORIZONTAL_ALIGNMENT_LEFT, rect.size.x - 20, 18, Color.WHITE)
+		draw_string(ThemeDB.fallback_font, rect.position + Vector2(12, 43), LABELS[i], HORIZONTAL_ALIGNMENT_CENTER, rect.size.x - 24, 18, Color.WHITE)
